@@ -7,6 +7,7 @@ season,winter (Dec-Feb) / spring (Mar-May) / summer (Jun-Aug),categorical,-,3 va
 dep_hour,Hour of scheduled departure,numeric (int),hour,0-23,none
 time_of_day,morning (<12) / afternoon (12-16) / evening (17+),categorical,-,3 values,none
 aircraft_id,Anonymous aircraft line (not a real tail number),categorical,-,AC01-AC08,none
+aircraft_day,flight_date + aircraft_id: one aircraft on one day; cluster unit for all tests,categorical (ID),-,"1,944 values",none
 rotation_leg,Order of this flight in the aircraft's day,numeric (int),count,1-6,none
 is_first_wave,True if first flight of the day (no inbound aircraft),boolean,-,True/False,none
 origin,"Departure airport, IATA",categorical,-,"ALA, NQZ, CIT, KGF, GUW, SCO, UKK, AKX, PWQ",none

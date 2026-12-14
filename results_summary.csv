@@ -1,6 +1,6 @@
 hypothesis,test,groups,p_value,decision
-H0-1 on-time share same for late vs on-time inbound,chi-square,32% vs 90%,< 1e-300,H0 rejected
-H0-2 mean delay same for tight (<=35) vs standard turn,Welch t-test,14.1 vs 12.3 min,0.015,H0 rejected
-H0-3 mean delay same for 1st flight vs flights 4-6,Welch t-test,4.8 vs 15.9 min,8.0e-49,H0 rejected
-H0-4 ground-handling share same for full vs other flights,chi-square,4.1% vs 3.9%,0.685,H0 not rejected
-"H0-5 (pilot, simulated) OTP of flights 3-6 same in A and B",chi-square,75% vs 81%,< 0.001,H0 rejected
+H0-1 on-time share same for late vs on-time inbound,cluster-robust diff (aircraft-day),"32% vs 90% (-58 pp, CI -61 to -55)",< 0.001,H0 rejected
+H0-2 mean delay same for tight (<=35) vs standard turn,cluster-robust diff (aircraft-day),"14.1 vs 12.3 min (+1.9, CI 0.4 to 3.3)",0.014,H0 rejected
+H0-3 mean delay same for 1st flight vs flights 4-6 (6-flight days),paired t-test within aircraft-day,"4.9 vs 16.3 min (+11.4, CI 9.5 to 13.3)",< 0.001,H0 rejected
+H0-4 ground-handling share same for full vs other flights,cluster-robust diff (aircraft-day),"4.1% vs 3.9% (+0.2 pp, CI -0.8 to 1.2)",0.642,H0 not rejected
+H0-5 (SIMULATED pilot) OTP of flights 3-6 same in A and B,permutation test (aircraft-day),"76% vs 80% (+4.0 pp, CI -0.8 to 9.1)",0.112,H0 not rejected

@@ -157,6 +157,24 @@ share = clean["reactionary_delay_min"].sum() / clean["dep_delay_min"].clip(lower
 print(f"Reactionary share of delay minutes: {share:.1%}")
 
 # %% [markdown]
+# ## 2b. Real base check: simulated numbers vs real public numbers (real_anchors.csv)
+# Every real number used to calibrate the simulation, with source URL and access date.
+
+# %%
+real = pd.read_csv("real_anchors.csv")
+print(real[["metric", "period", "value", "unit", "entity", "source"]].to_string(index=False))
+sim_vs_real = pd.DataFrame([
+    ("OTP Jan-Aug 2026, %", 81, round(clean["on_time_15"].mean() * 100, 1)),
+    ("OTP Jun-Aug 2026, %", 84, round(clean.loc[clean.season == "summer", "on_time_15"].mean() * 100, 1)),
+    ("OTP Jun-Jul 2026, %", 83, round(clean.loc[clean.month.isin([6, 7]), "on_time_15"].mean() * 100, 1)),
+    ("Reactionary share of delay min, % (EU analog)", 46, round(share * 100, 1)),
+], columns=["check", "real", "simulated"])
+sim_vs_real["gap_pp"] = (sim_vs_real["simulated"] - sim_vs_real["real"]).round(1)
+print()
+print(sim_vs_real.to_string(index=False))
+assert (sim_vs_real["gap_pp"].abs() <= 4).all(), "simulation drifted away from the real base"
+
+# %% [markdown]
 # ## 3. Process map: where do minutes pile up?
 # Inbound arrival -> deplane -> clean/fuel -> board -> pushback. The only step that links one flight to the next is the turnaround buffer.
 
@@ -258,6 +276,29 @@ print(f"flights that become on time (direct effect only): {newly_on_time} -> OTP
 print(f"cost: {tight.sum()} tight turns x 10 min = {tight.sum()*10/60:,.0f} extra aircraft-hours on the ground over 8 months (8-aircraft sample)")
 
 # %% [markdown]
+# ## 5b. How to prove the fix works: A/B pilot (H0 used the second time)
+# Design: Sep-Nov 2026, each aircraft-day randomly in A (schedule as today) or B (+10 min on tight turns from the 3rd flight on).
+# Data: `data_ab_pilot.csv` from `simulate_ab.py` (same model, new seed). It shows the test and checks that 3 months on 8 aircraft are enough.
+# It is a planned pilot, **not** proof that the fix works in reality.
+# * **H1:** flights from the 3rd rotation on leave on time more often in group B.
+# * **H0:** the on-time share of flights 3-6 is the same in A and B.
+
+# %%
+ab = pd.read_csv("data_ab_pilot.csv")
+s5 = ab[ab["rotation_leg"] >= 3]
+tab5 = pd.crosstab(s5["group"], s5["on_time_15"])
+chi5, p5, _, _ = stats.chi2_contingency(tab5)
+otp_a = s5.loc[s5.group == "A_control", "on_time_15"].mean(); otp_b = s5.loc[s5.group == "B_fix", "on_time_15"].mean()
+t5, p5_t = stats.ttest_ind(s5.loc[s5.group == "B_fix", "dep_delay_min"], s5.loc[s5.group == "A_control", "dep_delay_min"], equal_var=False)
+print(tab5)
+print(f"OTP flights 3-6: A {otp_a:.1%} vs B {otp_b:.1%} | chi2={chi5:.1f}, p={p5:.4f}")
+print(f"mean delay flights 3-6: A {s5.loc[s5.group=='A_control','dep_delay_min'].mean():.1f} vs B {s5.loc[s5.group=='B_fix','dep_delay_min'].mean():.1f} min | Welch p={p5_t:.4f}")
+print(f"OTP all flights: A {ab.loc[ab.group=='A_control','on_time_15'].mean():.1%} vs B {ab.loc[ab.group=='B_fix','on_time_15'].mean():.1%}")
+pd.DataFrame([("H0-5 (pilot, simulated) OTP of flights 3-6 same in A and B", "chi-square", f"{otp_a:.0%} vs {otp_b:.0%}",
+               "< 0.001" if p5 < 0.001 else f"{p5:.3f}", "H0 rejected" if p5 < alpha else "H0 not rejected")],
+             columns=res.columns).to_csv("results_summary.csv", mode="a", header=False, index=False)
+
+# %% [markdown]
 # ## 6. Charts used in the memo
 
 # %%
@@ -281,3 +322,21 @@ for i, col in enumerate(grp.columns):
 plt.tight_layout()
 plt.savefig("fig_memo.png", dpi=200)
 print("saved fig_memo.png")
+
+# %%
+# Process map (step 3 of the method): where the aircraft waits
+fig, ax = plt.subplots(figsize=(10, 2.6)); ax.axis("off")
+steps = [("Inbound\narrives", "#9aa5b1"), ("Deplane", "#9aa5b1"), ("Clean, fuel,\ncatering", "#9aa5b1"),
+         ("Board", "#9aa5b1"), ("Doors closed,\npushback", "#9aa5b1"), ("Next flight\ndeparts", "#9aa5b1")]
+for i, (txt, col) in enumerate(steps):
+    ax.add_patch(plt.Rectangle((i * 1.65, 0.35), 1.35, 0.6, color=col, alpha=0.35, lw=0))
+    ax.text(i * 1.65 + 0.675, 0.65, txt, ha="center", va="center", fontsize=9)
+    if i < len(steps) - 1:
+        ax.annotate("", xy=((i + 1) * 1.65, 0.65), xytext=(i * 1.65 + 1.35, 0.65), arrowprops=dict(arrowstyle="->"))
+ax.add_patch(plt.Rectangle((1.55, 0.25), 5.0, 0.8, fill=False, ec="#d1495b", lw=2, ls="--"))
+ax.text(4.05, 0.12, "BOTTLENECK: turnaround, scheduled 30-35 min in 49% of turns; a late inbound has no buffer to absorb the delay",
+        ha="center", fontsize=8.5, color="#d1495b")
+ax.text(8.9, 1.12, "late inbound -> late next flight (knock-on = 52% of delay minutes)", ha="right", fontsize=8.5)
+ax.set_xlim(-0.1, 9.9); ax.set_ylim(0, 1.25)
+plt.tight_layout(); plt.savefig("process_map.png", dpi=200)
+print("saved process_map.png")

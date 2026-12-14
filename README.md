@@ -4,6 +4,8 @@
 
 **Start here:** [`memo.pdf`](memo.pdf) (1 page), then [`data_note.pdf`](data_note.pdf).
 
+![Process map](process_map.png)
+
 ## Problem → bottleneck → H1 → H0 → data → test → outcome
 
 | Step | |
@@ -21,10 +23,17 @@
 | 2 | Mean departure delay is the same for tight (≤35 min) and standard (>35 min) turns | Welch t-test (+ Mann-Whitney) | 14.1 vs 12.3 min, p = 0.015 | **H0 rejected** |
 | 3 | Mean delay is the same for the 1st flight and flights 4–6 | Welch t-test (+ Mann-Whitney) | 4.8 vs 15.9 min, p < 0.001 | **H0 rejected** |
 | 4 | Ground-handling delay share is the same for full (≥90%) and other flights | chi-square | 4.1% vs 3.9%, p = 0.685 | H0 not rejected |
+| 5 | **Fix test (A/B pilot, simulated):** OTP of flights 3–6 is the same with and without +10 min on tight turns | chi-square | 75% vs 81%, p < 0.001 | **H0 rejected** |
+
+H0 1–4 prove the bottleneck (Goldratt step 1). H0 5 shows how to prove the fix (steps 2–4): a planned A/B pilot, simulated to check that 3 months on 8 aircraft are enough. It is not proof that the fix works in reality.
 
 After a late inbound, only 20% of tight turns leave on time vs 43% of standard turns.
 
-**Advice (Goldratt step 2, exploit, no new money):** add 10 min only to tight turns from the 3rd rotation on, and protect the first wave. Direct effect alone: OTP 81.7% → 82.9%, before second-round savings. Invest (spare aircraft) only if that is not enough. Confirm first with real IATA delay codes 91–96.
+**Advice (Goldratt step 2, exploit, no new money):** add 10 min only to tight turns from the 3rd rotation on, and protect the first wave. Direct effect alone: OTP 81.7% → 82.9%, before second-round savings. Prove it with the A/B pilot (H0 5). Invest (spare aircraft) only if that is not enough. Confirm first with real IATA delay codes 91–96.
+
+## Real base
+
+`real_anchors.csv` lists every real number used (OTP by period, EU average, EUROCONTROL knock-on share, Kazakhstan air passengers, regulator fine, seats), with source URL and access date. The notebook compares simulated vs real: all gaps ≤ 3.5 percentage points (e.g. OTP Jan–Aug 2026: real 81%, simulated 81.7%).
 
 ## Files
 
@@ -35,9 +44,12 @@ After a late inbound, only 20% of tight turns leave on time vs 43% of standard t
 | `data_raw.csv` | raw simulated export (10,785 rows, dirty on purpose) |
 | `data_clean.csv` | final clean data (10,626 rows × 26 columns) |
 | `data_dictionary.csv` | name, meaning, type, unit, range, missing code for every column |
-| `analysis.ipynb` | cleaning + process map + 4 hypothesis tests + what-if + charts (with outputs) |
+| `analysis.ipynb` | cleaning + real-base check + process map + 5 hypothesis tests + what-if + charts (with outputs) |
 | `clean_and_test.py` | same code as the notebook, as a script |
 | `simulate_raw.py` | generates `data_raw.csv` (seed 2026) |
+| `real_anchors.csv` | real public numbers behind the simulation, with URLs and access dates |
+| `simulate_ab.py`, `data_ab_pilot.csv` | A/B pilot of the fix (seed 2027), used for H0 5 |
+| `process_map.png` | process map with the bottleneck marked |
 | `build_docs.py` | builds the PDFs and the dictionary |
 | `results_summary.csv`, `fig_memo.png` | test table and memo chart |
 
@@ -46,7 +58,8 @@ After a late inbound, only 20% of tight turns leave on time vs 43% of standard t
 ```bash
 pip install pandas numpy scipy matplotlib reportlab
 python simulate_raw.py      # -> data_raw.csv
-python clean_and_test.py    # -> data_clean.csv, results_summary.csv, fig_memo.png
+python simulate_ab.py       # -> data_ab_pilot.csv
+python clean_and_test.py    # -> data_clean.csv, results_summary.csv, fig_memo.png, process_map.png
 python build_docs.py        # -> data_dictionary.csv, data_note.pdf, memo.pdf
 ```
 

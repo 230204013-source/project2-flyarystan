@@ -1,6 +1,8 @@
-# FlyArystan: aircraft turnaround as a potential bottleneck
+# FlyArystan: A320neos waiting for engines as a potential bottleneck
 
-**Data Analytics, Project 2, Task 2.** A late inbound plane can make the next flight late. I test where FlyArystan's delays get stuck.
+**Data Analytics, Project 2, Task 2.** In 2025 FlyArystan lost its A320neos one by one to Pratt & Whitney GTF engine problems; by November 2025 all 13 were parked. I test whether the supply of serviceable engines is the bottleneck behind the airline's weak 2025 punctuality.
+
+**Own bottleneck:** this bottleneck is not in the brief (the brief lists turnaround/delay chains and delay compensation for FlyArystan). It is backed by 7 public sources of my own (none of them is cited in the brief), listed below and in `data_note.pdf`.
 
 **Start here:** [`memo.pdf`](memo.pdf) (1 page), then [`data_note.pdf`](data_note.pdf).
 
@@ -10,32 +12,49 @@
 
 | Step | |
 |---|---|
-| **Problem** | Public figures: OTP was 73% in summer 2025 and 81% in Jan–Aug 2026. About 1 flight in 5 leaves more than 15 min late. Regulator fines of 1,000 MRP (≈3.7 mln tenge) for poor care during delays. |
-| **Bottleneck** | The analysis identifies aircraft turnaround as a **potential** operational bottleneck contributing to reactionary (knock-on) delays. It does not prove that turnaround is the only cause. In the **simulated** dataset, 49.5% of delay minutes (reactionary minutes / all positive departure-delay minutes) are inherited from the late inbound aircraft (not an official FlyArystan figure; EUROCONTROL reports 46% for Europe). The average delay grows from 4.8 min (1st flight of the day) to 18.6 min (6th). |
-| **Possible reasons** | (a) tight scheduled turn buffer, (b) slow ground handling on full flights, (c) technical faults, (d) crew duty-time limits late in the day. Tested first: (a), then (b) as a competing reason. |
-| **Data** | 10,626 simulated flights, Jan–Aug 2026, calibrated to public OTP figures (81%) and EUROCONTROL's knock-on delay share (46%). Not internal FlyArystan data. See `data_note.pdf`. |
+| **Problem** | Public figures: FlyArystan OTP 73% in summer 2025 vs 84% in summer 2026. In Q3 2025 Air Astana Group had 14 unplanned GTF engine removals; working engines went to Air Astana's A321neos, and all 13 FlyArystan A320neos were parked by 13 Nov 2025. Cost to the group: about $23.7 mln EBITDA in one quarter. |
+| **Bottleneck** | The analysis identifies the **supply of serviceable GTF engines** as a **potential** bottleneck. Engines spend about 18 months off-wing; an A320neo that loses an engine flies again only when a spare engine is free. Fewer flying aircraft leave no spare aircraft in the schedule, so faults turn into cancellations and delays. It does not prove that engines are the only cause of delays. |
+| **Possible reasons** | (a) no free spare engine (shop queue), (b) the schedule is not cut to the aircraft really available, (c) general maintenance problems across the fleet, (d) peak-season demand. Tested: (a) in H0-1, H0-3, H0-4; (b) in H0-2; (c) in H0-5 as the competing reason; (d) controlled by season in H0-2. |
+| **Data** | 17,211 simulated aircraft-days (13 A320neo + 15 A320ceo, 1 Jan 2025 – 30 Sep 2026), calibrated to public fleet, engine and OTP figures. Not internal FlyArystan data. See `data_note.pdf`. |
 
 ## Hypotheses (written before running the tests, α = 0.05)
 
-**Flights are not independent.** The flights of one aircraft on one day are linked (a late 1st flight makes the 2nd late). So every test uses the **aircraft-day** (one aircraft, one day; 1,944 clusters) as the unit. The naive flight-level p-values are printed in the notebook only for comparison.
+**Days of one aircraft are not independent, and neighbouring weeks are alike.** So no test treats single aircraft-days as independent: each test uses the aircraft, the week (with Newey-West standard errors) or the engine event as its unit.
 
-| # | H0 (tested) | Test (aircraft-day level) | Result | Decision |
+| # | H0 (tested) | Test (unit) | Result | Decision |
 |---|---|---|---|---|
-| 1 | On-time share is the same after a late (>15 min) and an on-time inbound | difference in shares, cluster-robust SE + cluster bootstrap | 32% vs 90% (−58 pp, 95% CI −61 to −55), p < 0.001 | **H0 rejected** |
-| 2 | Mean departure delay is the same for tight (≤35 min) and standard (>35 min) turns | difference in means, cluster-robust SE + cluster bootstrap | 14.1 vs 12.3 min (+1.9, CI 0.4 to 3.3), p = 0.014 | **H0 rejected** |
-| 3 | Mean delay is the same for the 1st flight and flights 4–6 of the same aircraft-day | paired t-test within aircraft-day (+ Wilcoxon), only the 1,425 aircraft-days with all 6 flights | 4.9 vs 16.3 min (+11.4, CI 9.5 to 13.3), p < 0.001 | **H0 rejected** |
-| 4 | Ground-handling delay share is the same for full (≥90%) and other flights | difference in shares, cluster-robust SE + cluster bootstrap | 4.1% vs 3.9% (+0.2 pp, CI −0.8 to 1.2), p = 0.642 | H0 not rejected |
-| 5 | **Simulated A/B pilot:** OTP of flights 3–6 is the same with and without +10 min on tight turns | permutation test on aircraft-day means (unit of randomization) | 76% vs 80% (+4.0 pp, CI −0.8 to 9.1), p = 0.112 | H0 not rejected |
+| 1 | A320neo and A320ceo aircraft are available on the same share of days | permutation test (aircraft, 13 vs 15) | 55% vs 98% of days, p < 0.001 | **H0 rejected** |
+| 2 | Weekly OTP is the same in weeks with ≤ 1 spare aircraft and other weeks, after season | OLS + season dummies, Newey-West SE (week, 90) | 74% vs 83%; −8.6 pp after season (CI −9.6 to −7.6), p < 0.001 | **H0 rejected** |
+| 3 | Days on the ground are the same with and without a free spare engine | Mann-Whitney (engine event, 15 vs 24) | median 5 vs 201 days, p < 0.001 | **H0 rejected** |
+| 4 | Before/after: each A320neo's Jun–Sep engine-grounded share is the same in 2025 and 2026 | Wilcoxon signed-rank (aircraft, 13 pairs) | 75% vs 9% of days, all 13 improved, p < 0.001 | **H0 rejected** |
+| 5 | Competing reason: A320ceo availability is the same in Jun–Sep 2025 and 2026 | Wilcoxon signed-rank (aircraft, 14 pairs) | 99.2% vs 96.8%, p = 0.055 | H0 not rejected |
 
-H0-2 is small on average, but after a late inbound only 20% of tight turns leave on time vs 43% of standard ones (cluster p < 0.001).
+H0-5 not rejected means the 2026 recovery did not come from better maintenance in general: the A320ceos (no GTF engines) did not improve. It came from engines.
 
-**About H0-5.** The A/B pilot is a simulated experiment designed to demonstrate how the proposed intervention could be tested. The results are not evidence of actual operational improvement at FlyArystan. A real pilot should randomly assign aircraft-days to control and treatment groups, then compare on-time performance at the aircraft-day level to account for dependence between flights. Counted correctly at the aircraft-day level, the simulated 3-month pilot on 8 aircraft is too small to detect a 4 pp effect (a naive flight-level test would wrongly give p < 0.001). For 80% power, a real pilot would need roughly 1,100 aircraft-days per group (≈ 9 months on 8 aircraft, or less time on more aircraft). This is a rough estimate based on the variance and effect size of the simulation, not a guarantee for a real experiment: a real pilot's variance and effect may differ.
+In tight weeks, 14.3% of planned sectors were cancelled vs 0% in other weeks.
 
-**Advice (Goldratt step 2, exploit, no new money):** add 10 min only to tight turns from the 3rd rotation on, and protect the first wave. **What-if simulation, not an achieved result:** direct effect alone OTP 81.7% → 82.9%. Test it with a properly sized real pilot (above). Invest (spare aircraft) only if that is not enough. Confirm first with real IATA delay codes 91–96.
+H0-3 caveat: 4 engine events are still open on 30 Sep 2026 and 2 started before the data, so the "no spare" waiting times are underestimated; the true gap is larger.
+
+**Advice (Goldratt's 5 steps):**
+1. **Identify:** serviceable GTF engines (H0-1, H0-3).
+2. **Exploit** (no new money): put every serviceable engine on the aircraft that flies the most sectors; keep A320ceos on the longest lines.
+3. **Subordinate:** plan the schedule to the engines you have, with at least 2 spare aircraft. **What-if on the simulated data, not an achieved result:** OTP 2025 74.4% → 82.5%, at the cost of fewer seats sold.
+4. **Elevate:** lease spare engines and A320ceos for summer (what the group did in 2026; H0-4 shows the effect).
+5. **Repeat:** with zero groundings targeted for summer 2027, the next constraint is likely the aircraft turnaround.
 
 ## Real base
 
-`real_anchors.csv` lists every real number used (OTP by period, EU average, EUROCONTROL knock-on share, Kazakhstan air passengers, regulator fine, seats), with source URL and access date. The notebook compares simulated vs real: all gaps ≤ 3.5 percentage points (e.g. OTP Jan–Aug 2026: real 81%, simulated 81.7%).
+`real_anchors.csv` lists 17 real numbers (fleet, engine removals, groundings, off-wing time, engines secured, OTP), each with source URL and access date. The notebook compares simulated with real numbers and stops with an error if a gap is above 3.5 points: OTP Jun–Aug 2025 real 73% / simulated 75.2%; 2026 84% / 83.9%; Jan–Aug 2025 76% / 74.0%; 2026 81% / 82.1%; A320neos parked in Nov 2025: 13 / 12.
+
+## Sources
+
+- [Aerospace Global News, 13 Nov 2025](https://aerospaceglobalnews.com/news/air-astana-pratt-whitney-gtf-earnings-loss/): 14 removals in Q3 2025, engines moved to Air Astana, all 13 FlyArystan A320neos parked, $23.7 mln.
+- [CAPA, 6 May 2026](https://centreforaviation.com/news/air-astana-group-reports-two-unscheduled-engine-removals-in-1q2026-1358011): up to 13 aircraft grounded at peak, ~18 months off-wing, backlog to 2028, 2 removals in Q1 2026.
+- [CAPA, 2026](https://centreforaviation.com/news/air-astana-group-anticipates-zero-aircraft-groundings-in-summer-2027-1368761): 22 removals in FY2025, zero groundings targeted for summer 2027.
+- [TravelExtra, 11 Aug 2026](https://www.travelextra.ie/air-astana-targets-zero-gtf-groundings-in-2027/): groundings −60% year on year, 11 engines secured in H1 2026, fleet 15 A320ceo + 13 A320neo.
+- [KASE, 27 Mar 2024](https://kase.kz/en/information/news/show/1518061): compensation deal with Pratt & Whitney; 2 A320ceo leased for Q1 2025.
+- [IATA, 24 Jun 2026](https://www.iata.org/en/pressroom/2026-releases/06-24-urgent-action-needed-to-ease-engine-mro-bottlenecks/): 648 GTF aircraft grounded worldwide at the peak.
+- [DKnews, Sep 2026](https://dknews.kz/ru/biznes/404374-flyarystan-pokazal-luchshiy-letniy-rezultat-po): OTP figures used for calibration.
 
 ## Files
 
@@ -43,28 +62,29 @@ H0-2 is small on average, but after a late inbound only 20% of tight turns leave
 |---|---|
 | `memo.pdf` | 1-page memo: problem, bottleneck, H1, H0, result, advice |
 | `data_note.pdf` | sources with URLs, data dictionary, cleaning steps, bias check, limits |
-| `data_raw.csv` | raw simulated export (10,785 rows, dirty on purpose) |
-| `data_clean.csv` | final clean data (10,626 rows × 27 columns) |
+| `data_raw.csv` | raw simulated export (17,417 rows, dirty on purpose) |
+| `data_clean.csv` | final clean data (17,211 rows × 19 columns) |
 | `data_dictionary.csv` | name, meaning, type, unit, range, missing code for every column |
-| `analysis.ipynb` | cleaning + real-base check + process map + 5 hypothesis tests at aircraft-day level + what-if + power check + charts (with outputs) |
+| `analysis.ipynb` | cleaning + real-base check + process map + 5 hypothesis tests + what-if + charts (with outputs) |
 | `clean_and_test.py` | same code as the notebook, as a script |
 | `simulate_raw.py` | generates `data_raw.csv` (seed 2026) |
-| `real_anchors.csv` | real public numbers behind the simulation, with URLs and access dates |
-| `simulate_ab.py`, `data_ab_pilot.csv` | simulated A/B pilot of the fix (seed 2027), used for H0-5 |
-| `process_map.png` | process map with the bottleneck marked |
 | `build_docs.py` | builds the PDFs and the dictionary |
-| `results_summary.csv`, `fig_memo.png` | test table and memo chart |
+| `real_anchors.csv` | real public numbers behind the simulation, with URLs and access dates |
+| `results_summary.csv`, `fig_memo.png`, `process_map.png` | test table and charts |
 
 ## Reproduce
 
 ```bash
 pip install pandas numpy scipy matplotlib reportlab
 python simulate_raw.py      # -> data_raw.csv
-python simulate_ab.py       # -> data_ab_pilot.csv
 python clean_and_test.py    # -> data_clean.csv, results_summary.csv, fig_memo.png, process_map.png
 python build_docs.py        # -> data_dictionary.csv, data_note.pdf, memo.pdf
 ```
 
 ## Limits
 
-The data is simulated on a real base. The knock-on mechanism is part of the simulation, so the tests show the likely size of the effect, not proof for the real airline. The A/B pilot and the what-if are simulations, not achieved results. No personal data: all aircraft and flight IDs are made up.
+The data is simulated on a real base. The engine queue and the "no spare aircraft" delay effect are part of the simulation, so the tests show the likely size of the effect, not proof for the real airline. The what-if is a rough estimate, not an achieved result. No personal data: all aircraft and event IDs are made up.
+
+## Tools
+
+Python (pandas, numpy, scipy, matplotlib, reportlab).

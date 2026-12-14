@@ -1,12 +1,18 @@
 metric,period,value,unit,entity,source,url,accessed
-OTP (departures <=15 min late),Jan-Aug 2026,81,%,FlyArystan,DKnews.kz,https://dknews.kz/ru/biznes/404374-flyarystan-pokazal-luchshiy-letniy-rezultat-po,2026-12-14
+OTP (departures <=15 min late),Jun-Aug 2025,73,%,FlyArystan,DKnews.kz,https://dknews.kz/ru/biznes/404374-flyarystan-pokazal-luchshiy-letniy-rezultat-po,2026-12-14
+OTP (departures <=15 min late),Jun-Aug 2026,84,%,FlyArystan,DKnews.kz,https://dknews.kz/ru/biznes/404374-flyarystan-pokazal-luchshiy-letniy-rezultat-po,2026-12-14
 OTP (departures <=15 min late),Jan-Aug 2025,76,%,FlyArystan,DKnews.kz,https://dknews.kz/ru/biznes/404374-flyarystan-pokazal-luchshiy-letniy-rezultat-po,2026-12-14
-OTP (departures <=15 min late),Jun-Aug 2026,84,%,FlyArystan,BES.media (citing EUROCONTROL comparison),https://bes.media/news/flyarystan-prevzoshel-v-punktualnosti-evropeyskie-aviakompanii/,2026-12-14
-OTP (departures <=15 min late),Jun-Aug 2025,73,%,FlyArystan,BES.media,https://bes.media/news/flyarystan-prevzoshel-v-punktualnosti-evropeyskie-aviakompanii/,2026-12-14
-OTP (departures <=15 min late),Jun-Jul 2026,83,%,FlyArystan,Qaz365.kz (EUROCONTROL data),https://ru.qaz365.kz/news/23551-kazakhstanu-est-chem-gorditsia-flyarystan-prevzoshel-srednii-pokazatel-punktualnosti-evropeiskikh-aviakompanii/,2026-12-14
-OTP (departures <=15 min late),Jun-Jul 2026,70,%,European airlines average,Qaz365.kz (EUROCONTROL data),https://ru.qaz365.kz/news/23551-kazakhstanu-est-chem-gorditsia-flyarystan-prevzoshel-srednii-pokazatel-punktualnosti-evropeiskikh-aviakompanii/,2026-12-14
-Reactionary delay share of delay minutes,2024,46,%,European flights,EUROCONTROL CODA Digest 2024,https://www.eurocontrol.int/archive_download/all/node/15406,2026-12-14
-Air passengers carried,Jan-Jul 2026,9.2,mln,Kazakhstan air transport,DKnews.kz (Bureau of National Statistics),https://dknews.kz/ru/v-mire/403288-kazahstan-mozhet-stat-glavnym-tranzitnym-habom-mezhdu,2026-12-14
-Air passengers carried,Jan-Aug 2026,11.0,mln,Kazakhstan air transport,Lada.kz (Bureau of National Statistics),https://www.lada.kz/kazakhstan-news/158243-kazakhstantsy-okhladeli-k-taksi-kakoi-transport-neozhidanno-rvanul-vverkh.html,2026-12-14
-Fine for poor passenger care during delay,2024,3.69,mln tenge,FlyArystan,Kapital.kz (Civil Aviation Committee),https://kapital.kz/gosudarstvo/128470/flyarystan-vyplatit-shtraf-v-razmere-3-6-mln-tenge.html,2026-12-14
-Seats per aircraft (A320neo),2026,188,seats,FlyArystan,FlyArystan fleet (public),https://en.wikipedia.org/wiki/FlyArystan,2026-12-14
+OTP (departures <=15 min late),Jan-Aug 2026,81,%,FlyArystan,DKnews.kz,https://dknews.kz/ru/biznes/404374-flyarystan-pokazal-luchshiy-letniy-rezultat-po,2026-12-14
+Fleet: A320ceo,Aug 2026,15,aircraft,FlyArystan,TravelExtra (ch-aviation data),https://www.travelextra.ie/air-astana-targets-zero-gtf-groundings-in-2027/,2026-12-14
+Fleet: A320neo (PW1100G GTF engines),Aug 2026,13,aircraft,FlyArystan,TravelExtra (ch-aviation data),https://www.travelextra.ie/air-astana-targets-zero-gtf-groundings-in-2027/,2026-12-14
+Unplanned GTF engine removals,Q3 2025,14,engines,Air Astana Group,Aerospace Global News,https://aerospaceglobalnews.com/news/air-astana-pratt-whitney-gtf-earnings-loss/,2026-12-14
+A320neos parked (all of the neo fleet),13 Nov 2025,13,aircraft,FlyArystan,Aerospace Global News,https://aerospaceglobalnews.com/news/air-astana-pratt-whitney-gtf-earnings-loss/,2026-12-14
+EBITDA cost of GTF removals,Q3 2025,23.7,mln USD,Air Astana Group,Aerospace Global News,https://aerospaceglobalnews.com/news/air-astana-pratt-whitney-gtf-earnings-loss/,2026-12-14
+Aircraft grounded at peak,Q3 2025,13,aircraft,Air Astana Group,CAPA,https://centreforaviation.com/news/air-astana-group-reports-two-unscheduled-engine-removals-in-1q2026-1358011,2026-12-14
+Engine off-wing time,2025-2026,18,months,Air Astana Group,CAPA,https://centreforaviation.com/news/air-astana-group-reports-two-unscheduled-engine-removals-in-1q2026-1358011,2026-12-14
+Unscheduled engine removals,Q1 2026,2,engines,Air Astana Group,CAPA,https://centreforaviation.com/news/air-astana-group-anticipates-zero-aircraft-groundings-in-summer-2027-1368761,2026-12-14
+Unscheduled engine removals,FY 2025,22,engines,Air Astana Group,CAPA,https://centreforaviation.com/news/air-astana-group-anticipates-zero-aircraft-groundings-in-summer-2027-1368761,2026-12-14
+Additional engines secured,H1 2026,11,engines,Air Astana Group,TravelExtra (Air Astana statement),https://www.travelextra.ie/air-astana-targets-zero-gtf-groundings-in-2027/,2026-12-14
+Change in GTF groundings year on year,mid-2026,-60,%,Air Astana Group,TravelExtra (Air Astana statement),https://www.travelextra.ie/air-astana-targets-zero-gtf-groundings-in-2027/,2026-12-14
+A320ceo leased in (delivery Q1 2025),Q1 2025,2,aircraft,FlyArystan,KASE (Air Astana release 27.03.2024),https://kase.kz/en/information/news/show/1518061,2026-12-14
+GTF-powered aircraft grounded worldwide at peak,Mar 2025,648,aircraft,World (28% of GTF fleet),IATA press release 24.06.2026,https://www.iata.org/en/pressroom/2026-releases/06-24-urgent-action-needed-to-ease-engine-mro-bottlenecks/,2026-12-14

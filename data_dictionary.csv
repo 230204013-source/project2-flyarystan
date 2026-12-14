@@ -1,0 +1,27 @@
+column,meaning,type,unit,allowed_range,missing_value_code
+flight_id,Anonymous flight record ID,categorical (ID),-,FS000001-FS999999,none
+flight_date,Aircraft operating day,date,yyyy-mm-dd,2026-01-01..2026-08-31,none
+sched_dep_local,"Scheduled departure, local time",datetime,yyyy-mm-dd hh:mm,same period (+ up to 03:00 next day),none
+month,Month of flight_date,numeric (int),month,1-8,none
+season,winter (Dec-Feb) / spring (Mar-May) / summer (Jun-Aug),categorical,-,3 values,none
+dep_hour,Hour of scheduled departure,numeric (int),hour,0-23,none
+time_of_day,morning (<12) / afternoon (12-16) / evening (17+),categorical,-,3 values,none
+aircraft_id,Anonymous aircraft line (not a real tail number),categorical,-,AC01-AC08,none
+rotation_leg,Order of this flight in the aircraft's day,numeric (int),count,1-6,none
+is_first_wave,True if first flight of the day (no inbound aircraft),boolean,-,True/False,none
+origin,"Departure airport, IATA",categorical,-,"ALA, NQZ, CIT, KGF, GUW, SCO, UKK, AKX, PWQ",none
+destination,"Arrival airport, IATA",categorical,-,same set,none
+route,origin-destination,categorical,-,22 routes,none
+block_time_sched_min,Scheduled gate-to-gate time,numeric,minutes,45-190,none (zeros restored)
+sched_turn_min,Scheduled ground time before this flight,numeric,minutes,30-60,blank = first wave (structural)
+turn_group,tight_le35 / standard_gt35 / first_wave,categorical,-,3 values,none
+inbound_arr_delay_min,Arrival delay of the same aircraft's previous flight,numeric,minutes,-30..500,blank = first wave (structural)
+inbound_late_15,1 if inbound arrived >15 min late,numeric (0/1),-,"0, 1",blank = first wave
+pax_booked,Booked passengers,numeric,passengers,1-188 (seen 61-188),blank = unknown / impossible in raw
+load_factor,pax_booked / 188 seats,numeric,share,0-1,blank if pax_booked blank
+primary_cause,Cause of delay that started at this flight,categorical,-,"none, technical, ground_handling, weather, crew, atc_airport",none
+primary_delay_min,Minutes of delay that started at this flight,numeric,minutes,>= 0,none
+reactionary_delay_min,Minutes inherited from the late inbound aircraft (IATA codes 91-96 logic),numeric,minutes,>= 0,none
+dep_delay_min,Actual minus scheduled departure (negative = early),numeric,minutes,-5..500,none
+arr_delay_min,Actual minus scheduled arrival,numeric,minutes,-30..500,blank = lost in export (1.6%)
+on_time_15,TARGET: 1 if dep_delay_min <= 15 (industry OTP rule),numeric (0/1),-,"0, 1",none
